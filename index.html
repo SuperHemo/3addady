@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>عدّادي اليومي</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --plus: #22c55e;
+      --minus: #ef4444;
+      --border: rgba(148, 163, 184, 0.16);
+    }
+
+    body.light {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --card-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --plus: #16a34a;
+      --minus: #dc2626;
+      --border: rgba(15, 23, 42, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 48px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.2rem;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #06121e;
+      border: none;
+      font-weight: 700;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-box .num {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .stat-box .lbl {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .add-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 18px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .add-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 180px;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    .habits-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .habit-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .habit-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .habit-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .habit-thumb {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+
+    .habit-name {
+      font-weight: 700;
+      font-size: 1rem;
+      word-break: break-word;
+    }
+
+    .habit-count {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--accent);
+      min-width: 36px;
+      text-align: center;
+    }
+
+    .habit-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-plus, .btn-minus {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      font-size: 1.3rem;
+      font-weight: 800;
+      border: none;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .btn-plus { background: var(--plus); }
+    .btn-minus { background: var(--minus); }
+
+    .habit-extra {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      gap: 8px;
+    }
+
+    .note-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .logs {
+      max-height: 130px;
+      overflow-y: auto;
+      display: grid;
+      gap: 5px;
+      font-size: 0.8rem;
+    }
+
+    .log-item {
+      background: var(--card-2);
+      padding: 6px 10px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--muted);
+    }
+
+    .log-item span.val {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .card-footer-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.78rem;
+    }
+
+    .danger-text {
+      color: #f87171;
+      background: transparent;
+      border: none;
+      padding: 4px 6px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>عدّادي اليومي</h1>
+      <p id="todayDate"></p>
+    </div>
+    <div class="toolbar">
+      <button type="button" id="themeBtn">الوضع النهاري</button>
+      <button type="button" id="exportBtn" class="primary">تصدير Excel</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="stats-bar">
+      <div class="stat-box">
+        <div class="num" id="totalCount">0</div>
+        <div class="lbl">إجمالي اليوم</div>
+      </div>
+      <div class="stat-box">
+        <div class="num" id="habitsCount">0</div>
+        <div class="lbl">عدد العادات</div>
+      </div>
+      <div class="stat-box">
+        <div class="num" id="notesCount">0</div>
+        <div class="lbl">الملاحظات</div>
+      </div>
+    </section>
+
+    <section class="add-panel">
+      <div class="add-row">
+        <input type="text" id="newHabitName" placeholder="اسم العادة أو النشاط (مثال: قهوة، وجبة، شرب ماء)..." />
+        <button type="button" id="addHabitBtn" class="primary">+ إضافة عادة</button>
+      </div>
+    </section>
+
+    <section class="habits-list" id="habitsContainer"></section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "adadi_alyawmi_data_v1";
+    const THEME_KEY = "adadi_alyawmi_theme_v1";
+
+    let state = loadState();
+    initTheme();
+    render();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        habits: [
+          { id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + 1), name: "قهوة", count: 0, image: "", logs: [] },
+          { id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + 2), name: "وجبة", count: 0, image: "", logs: [] }
+        ]
+      };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function initTheme() {
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      if (savedTheme === "light") {
+        document.body.classList.add("light");
+        document.getElementById("themeBtn").textContent = "الوضع الليلي";
+      }
+    }
+
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      document.body.classList.toggle("light");
+      const isLight = document.body.classList.contains("light");
+      localStorage.setItem(THEME_KEY, isLight ? "light" : "dark");
+      document.getElementById("themeBtn").textContent = isLight ? "الوضع الليلي" : "الوضع النهاري";
+    });
+
+    document.getElementById("todayDate").textContent = new Date().toLocaleDateString("ar-EG", {
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric"
+    });
+
+    document.getElementById("addHabitBtn").addEventListener("click", () => {
+      const input = document.getElementById("newHabitName");
+      const name = input.value.trim();
+      if (!name) return;
+      state.habits.unshift({
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+        name,
+        count: 0,
+        image: "",
+        logs: []
+      });
+      input.value = "";
+      saveState();
+      render();
+    });
+
+    function changeCount(habitId, delta) {
+      const habit = state.habits.find(h => h.id === habitId);
+      if (!habit) return;
+      if (delta < 0 && habit.count <= 0) return;
+
+      const noteInput = document.getElementById(`note-${habitId}`);
+      const note = noteInput ? noteInput.value.trim() : "";
+
+      habit.count += delta;
+      habit.logs.unshift({
+        time: new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }),
+        date: new Date().toLocaleDateString("ar-EG"),
+        delta: delta > 0 ? "+1" : "-1",
+        note
+      });
+
+      if (noteInput) noteInput.value = "";
+      saveState();
+      render();
+    }
+
+    function uploadHabitImage(habitId, file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const habit = state.habits.find(h => h.id === habitId);
+        if (!habit) return;
+        habit.image = reader.result;
+        saveState();
+        render();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function deleteHabit(habitId) {
+      state.habits = state.habits.filter(h => h.id !== habitId);
+      saveState();
+      render();
+    }
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const rows = [["العادة", "العدد الحالي", "التاريخ", "الوقت", "التغيير", "الملاحظة"]];
+      state.habits.forEach(h => {
+        if (!h.logs.length) {
+          rows.push([h.name, h.count, "", "", "", ""]);
+        } else {
+          h.logs.forEach(l => {
+            rows.push([h.name, h.count, l.date, l.time, l.delta, l.note || ""]);
+          });
+        }
+      });
+
+      const csvContent = "\uFEFF" + rows.map(r =>
+        r.map(cell => `"${String(cell ?? "").replace(/"/g, '""')}"`).join(",")
+      ).join("\n");
+
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "عدادي-اليومي.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    function escapeHtml(str = "") {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function render() {
+      const container = document.getElementById("habitsContainer");
+      let total = 0;
+      let notesTotal = 0;
+
+      state.habits.forEach(h => {
+        total += h.count;
+        notesTotal += h.logs.filter(l => l.note).length;
+      });
+
+      document.getElementById("totalCount").textContent = total;
+      document.getElementById("habitsCount").textContent = state.habits.length;
+      document.getElementById("notesCount").textContent = notesTotal;
+
+      if (!state.habits.length) {
+        container.innerHTML = `<div class="add-panel" style="text-align:center;color:var(--muted)">لا توجد عادات مضافة بعد. أضف أول عادة من الأعلى.</div>`;
+        return;
+      }
+
+      container.innerHTML = state.habits.map(h => {
+        const thumbHtml = h.image
+          ? `<img class="habit-thumb" src="${h.image}" alt="${escapeHtml(h.name)}" />`
+          : `<div class="habit-thumb">📌</div>`;
+
+        const logsHtml = h.logs.slice(0, 6).map(l => `
+          <div class="log-item">
+            <span class="val">${l.delta} ${l.note ? "— " + escapeHtml(l.note) : ""}</span>
+            <span>${escapeHtml(l.time)}</span>
+          </div>
+        `).join("");
+
+        return `
+          <article class="habit-card">
+            <div class="habit-top">
+              <div class="habit-info">
+                ${thumbHtml}
+                <div>
+                  <div class="habit-name">${escapeHtml(h.name)}</div>
+                </div>
+              </div>
+              <div class="habit-actions">
+                <span class="habit-count">${h.count}</span>
+                <button type="button" class="btn-plus" onclick="changeCount('${h.id}', 1)">+</button>
+                <button type="button" class="btn-minus" onclick="changeCount('${h.id}', -1)">-</button>
+              </div>
+            </div>
+
+            <div class="habit-extra">
+              <div class="note-row">
+                <input type="text" id="note-${h.id}" placeholder="ملاحظة مع الإضافة أو الإنقاص (اختياري)..." />
+              </div>
+
+              ${logsHtml ? `<div class="logs">${logsHtml}</div>` : ""}
+
+              <div class="card-footer-actions">
+                <label style="cursor:pointer;color:var(--accent)">
+                  تغيير الصورة
+                  <input type="file" accept="image/*" style="display:none" onchange="uploadHabitImage('${h.id}', this.files[0])" />
+                </label>
+                <button type="button" class="danger-text" onclick="deleteHabit('${h.id}')">حذف العادة</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+  </script>
+</body>
+  </html>
+        
